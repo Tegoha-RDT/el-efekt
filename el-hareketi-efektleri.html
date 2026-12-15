@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>El Hareketi Efektleri (21 nokta)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html,body{height:100%;margin:0;background:#0b0b12;color:#f2f2f7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;align-items:center}
+canvas{width:100%;flex:1;min-height:0;object-fit:contain;background:#
+000}
+#info{font-size:14px;text-align:center;padding:8px 12px}
+#bar{display:flex;gap:8px;padding:0 10px 12px;flex-wrap:wrap;justify-content:center}
+button{background:#ff7a1a;color:#111;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600}
+button.s{background:#2a2a38;color:#f2f2f7}
+video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="640" height="480"></canvas>
+<div id="info">Başlat’a bas, elini göster.<br>Açık el: ateş · Yumruk: patlama · İşaret: neon çizim · Barış: konfeti · Çimdik: enerji topu</div>
+<div id="bar"><button id="go">Kamerayı Başlat</button><button class="s" id="flip">Kamera çevir</button><button class="s" id="clr">Çizimi sil</button></div>
+<video id="v" playsinline muted></video>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script>
+const v=document.getElementById('v'),c=document.getElementById('c'),x=c.getContext('2d'),info=document.getElementById('info');
+const HV='0.4.1675469240';
+const CON=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+let facing='user',stream=null,hands=null,running=false,busy=false;
+const parts=[],rings=[],ink=[];let flash=0;const st=[{g:'',n:0,s:''},{g:'',n:0,s:''}];
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function spawn(X,Y,vx,vy,h,s,dec){parts.push({x:X,y:Y,vx,vy,l:1,d:dec,
+h,s});}
+function burst(X,Y,n,h0,h1,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1+Math.random()*sp;spawn(X,Y,Math.cos(a)*s,Math.sin(a)*s,h0+Math.random()*(h1-h0),3+Math.random()*5,.012+Math.random()*.02);}}
+function gesture(p){
+  const size=d(p[0],p[9]);
+  const e=[[8,6],[12,10],[16,14],[20,18]].map(([t,j])=>d(p[t],p[0])>d(p[j],p[0])*1.05);
+  if(d(p[4],p[8])<size*.3)return 'pinch';
+  const k=e.filter(Boolean).length;
+  if(k===4)return 'open';
+  if(k===0)return 'fist';
+  if(e[0]&&!e[1]&&!e[2]&&!
+e[3])return 'point';
+  if(e[0]&&e[1]&&!e[2]&&!e[3])return 'peace';
+  return 'other';
+}
+const NAMES={open:'Açık el: ateş',fist:'Yumruk: patlama',point:'İşaret: neon çizim',peace:'Barış: konfeti',pinch:'Çimdik: enerji topu',other:'El algılandı'};
+function onRes(r){
+  const W=c.width,H=c.height;
+  x.globalCompositeOperation='source-over';x.save();
+  if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
+  
+x.drawImage(r.image,0,0,W,H);x.restore();
+  x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,W,H);
+  const L=r.multiHandLandmarks||[];
+  let text='El bulunamadı. Elini kameraya göster.';
+  L.slice(0,2).forEach((lm,hi)=>{
+    const p=lm.map(q=>({x:(facing==='user'?1-q.x:q.x)*W,y:q.y*H}));
+    const g=gesture(p),s=st[hi];
+    if(g===s.g)s.n++;else{s.g=g;s.n=1;}
+    if(s.n===3){ // kararlı hareket
+      if(g==='fist'&&s.s!=='fist'){burst(p[9].x,p[9].y,100,180,300,10);rings.push({x:p[9].x,y:p[9].y,r:10,l:1});flash=1;}
+      
+s.s=g;
+    }
+    const cur=s.s||g;text=NAMES[cur];
+    // iskelet
+    x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.7)';
+    CON.forEach(([a,b])=>{x.beginPath();x.moveTo(p[a].x,p[a].y);x.lineTo(p[b].x,p[b].y);x.stroke();});
+    p.forEach((q,i)=>{x.fillStyle=[4,8,12,16,20].includes(i)?'#ff7a1a':'#fff';x.beginPath();x.arc(q.x,q.y,i%4===0?6:4,0,6.283);x.fill();});
+    if(cur==='open'){
+      for(let i=0;i<4;i++){const q=p[[9,8,12,16][i%4]];spawn(q.x+(Math.random()-.5)*20,q.y,(Math.random()-.5)*1.5,-2-Math.ran
+dom()*4,8+Math.random()*45,5+Math.random()*9,.025);}
+    }else if(cur==='point'){
+      ink.push({x:p[8].x,y:p[8].y,l:1,b:false});
+    }else if(cur==='peace'){
+      [8,12].forEach(i=>spawn(p[i].x,p[i].y,(Math.random()-.5)*6,-1-Math.random()*5,Math.random()*360,4+Math.random()*5,.02));
+    }else if(cur==='pinch'){
+      const mx=(p[4].x+p[8].x)/2,my=(p[4].y+p[8].y)/2,rad=14+Math.sin(performance.now()/120)*5;
+      x.globalCompositeOperation='lighter';
+      const 
+gr=x.createRadialGradient(mx,my,0,mx,my,rad*3);gr.addColorStop(0,'rgba(120,220,255,.9)');gr.addColorStop(1,'rgba(120,220,255,0)');
+      x.fillStyle=gr;x.beginPath();x.arc(mx,my,rad*3,0,6.283);x.fill();x.globalCompositeOperation='source-over';
+      const a=Math.random()*6.283;spawn(mx,my,Math.cos(a)*3,Math.sin(a)*3,170+Math.random()*60,3,.04);
+    }
+    if(g!=='point')ink.length&&(ink[ink.length-1].b=true);
+  });
+  info.textContent=text;
+  // efektleri çiz
+  
+x.globalCompositeOperation='lighter';
+  for(let i=parts.length-1;i>=0;i--){
+    const q=parts[i];q.x+=q.vx;q.y+=q.vy;q.l-=q.d;
+    if(q.l<=0){parts.splice(i,1);continue;}
+    x.fillStyle='hsla('+q.h+',100%,'+(40+q.l*20)+'%,'+q.l*.8+')';x.beginPath();x.arc(q.x,q.y,q.s*q.l,0,6.283);x.fill();
+  }
+  if(parts.length>900)parts.splice(0,parts.length-900);
+  for(let i=rings.length-1;i>=0;i--){
+    const g=rings[i];g.r+=14;g.l-=.04;if(g.l<=0){rings.splice(i,1);continue;}
+    
+x.strokeStyle='rgba(120,200,255,'+g.l+')';x.lineWidth=6*g.l;x.beginPath();x.arc(g.x,g.y,g.r,0,6.283);x.stroke();
+  }
+  x.lineWidth=7;x.lineCap='round';x.lineJoin='round';
+  for(let i=ink.length-1;i>=0;i--){ink[i].l-=.006;if(ink[i].l<=0)ink.splice(i,1);}
+  for(let i=1;i<ink.length;i++){
+    if(ink[i-1].b)continue;
+    x.strokeStyle='hsla('+(290+ink[i].l*50)+',100%,60%,'+ink[i].l+')';
+    x.beginPath();x.moveTo(ink[i-1].x,ink[i-1].y);x.lineTo(ink[i].x,ink[i].y);x.stroke();
+  }
+  
+if(flash>0){x.fillStyle='rgba(255,255,255,'+flash*.5+')';x.fillRect(0,0,W,H);flash-=.12;}
+  x.globalCompositeOperation='source-over';
+}
+async function tick(){
+  if(!running)return;
+  if(v.readyState>=2&&!busy){busy=true;try{await hands.send({image:v});}catch(e){}busy=false;}
+  requestAnimationFrame(tick);
+}
+async function start(){
+  try{
+    info.textContent='Kamera açılıyor...';
+    running=false;
+    
+if(stream)stream.getTracks().forEach(t=>t.stop());
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){info.textContent='Bu adreste kamera kullanılamıyor (https gerekli).';return;}
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:640},height:{ideal:480}},audio:false});}
+    catch(e1){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
+    v.srcObject=stream;await v.play();
+    
+c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+    if(!hands){
+      info.textContent='El modeli yükleniyor (ilk seferde biraz sürer)...';
+      hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@'+HV+'/'+f});
+      hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.5});
+      hands.onResults(onRes);
+      await hands.initialize();
+    }
+    info.textContent='Hazır. Elini göster.';
+    
+running=true;tick();
+  }catch(e){info.textContent='Hata ('+(e.name||'bilinmiyor')+'): '+(e.message||'')+'. Sayfa https ile açılmalı ve kamera izni verilmeli.';}
+}
+document.getElementById('go').onclick=start;
+document.getElementById('flip').onclick=()=>{facing=facing==='user'?'environment':'user';start();};
+document.getElementById('clr').onclick=()=>{ink.length=0;parts.length=0;};
+</script>
+</body>
+</html>
