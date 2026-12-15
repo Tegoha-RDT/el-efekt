@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>El Hareketi Efektleri · Anime</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#0b0b12;color:#f2f2f7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+canvas{width:100%;flex:1;min-height:0;object-fit:contain;background:#000;display:block}
+#info{font-size:14px;text-align:center;padding:8px 12px;min-height:38px}
+#bar{display:flex;gap:8px;padding:0 10px 12px;flex-wrap:wrap;justify-content:center}
+button{background:#ff7a1a;color:#111;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;min-height:46px}
+button.s{background:#2a2a38;color:#f2f2f7}
+video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#guide{position:fixed;inset:0;background:#0b0b12;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));padding-top:env(safe-area-inset-top,0px);user-select:text;-webkit-user-select:text}
+#guide.on{display:block}
+#gh{position:sticky;top:0;background:#0b0b12;padding:12px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a38}
+#gh b{font-size:18px}
+#guide h2{font-size:17px;margin:22px 0 8px;color:#ff9a4a}
+#guide p,#guide li{font-size:15px;line-height:1.55;color:#dcdce6}
+#guide ul{padding-left:20px;margin:6px 0}
+.card{background:#171722;border:1px solid #2a2a38;border-radius:12px;padding:12px 14px;margin:10px 0}
+.card b{display:block;font-size:16px;margin-bottom:4px}
+.tag{display:inline-block;font-size:12px;background:#2a2a38;border-radius:6px;padding:2px 8px;margin-bottom:6px;color:#b9b9c9}
+</style>
+</head>
+<body>
+<canvas id="c" width="480" height="640"></canvas>
+<div id="info">Başlat’a bas, elini kameraya göster.</div>
+<div id="bar">
+<button id="go">Kamerayı Başlat</button>
+<button class="s" id="flip">Kamera çevir</button>
+<button class="s" id="clr">Temizle</button>
+<button class="s" id="gd">Kullanım kılavuzu</button>
+</div>
+<video id="v" playsinline muted></video>
+
+<div id="guide">
+<div id="gh"><b>Kullanım kılavuzu</b><button id="gx">Kapat</button></div>
+
+<h2>1. Başlarken</h2>
+<ul>
+<li>Sayfa <b>https</b> adresinden açılmalı, yoksa kamera çalışmaz.</li>
+<li>“Kamerayı Başlat”a bas ve kamera iznini ver. İlk açılışta el modeli yüklenir (internet gerekir, birkaç saniye sürer).</li>
+<li>Elini kameradan yaklaşık <b>30–60 cm</b> uzakta tut. Elin ve parmakların ekranda tamamen görünsün.</li>
+<li>“Kamera çevir” ile ön ve arka kamera arasında geçiş yaparsın. Ön kamerada görüntü ayna gibidir.</li>
+<li>“Temizle” ekrandaki çizim ve efektleri siler.</li>
+</ul>
+
+<h2>2. El algılanmıyorsa</h2>
+<ul>
+<li>Işığı artır, el gölgede kalmasın. Arkadan gelen güçlü ışık (pencere) eli siler.</li>
+<li>Arka planı sade tut. Ten rengine yakın duvar veya kalabalık arka plan zorlaştırır.</li>
+<li>Çok hızlı hareket etme. Hareketi ekranda net görüp bir an sabit tut.</li>
+<li>Parmaklarını belirgin aç. Elin kenardan görünmesin, avuç içi veya elin sırtı kameraya baksın.</li>
+<li>El bir an kaybolsa bile iskelet kısa süre ekranda kalır, bu yüzden efektler kesilmez.</li>
+</ul>
+
+<h2>3. Temel hareketler</h2>
+<div class="card"><b>Açık el: ateş</b>Tüm parmaklarını aç. Avuç ve parmak uçlarından ateş çıkar.</div>
+<div class="card"><b>Yumruk: patlama</b>Açık elden yumruğa geç. Patlama, halka ve parlama olur.</div>
+<div class="card"><b>İşaret parmağı: neon çizim</b>Sadece işaret parmağını uzat. Parmağın havada neon çizgi bırakır. Çizim yavaşça kaybolur.</div>
+<div class="card"><b>Barış işareti: konfeti</b>İşaret ve orta parmağı aç, diğerleri kapalı.</div>
+<div class="card"><b>Çimdik: enerji topu</b>Başparmak ve işaret parmağı ucunu birleştir. İki ucun arasında parlayan top çıkar.</div>
+
+<h2>4. Anime hareketleri</h2>
+<p>Bunlar animedeki hareketlerin kameranın anlayabileceği sadeleştirilmiş hâlleridir. Birebir aynısı değildir.</p>
+
+<div class="card"><span class="tag">Naruto · iki el</span><b>Kaplan mührü: Katon Gōkakyū (ateş topu)</b>
+İki elinde de sadece işaret parmağını yukarı uzat, diğer parmakları kapat. İki işaret parmağının uçlarını birbirine yaklaştır ama üst üste bindirme. Ellerin arasında dev bir ateş topu çıkar.</div>
+
+<div class="card"><span class="tag">Naruto · iki el</span><b>Kage Bunshin (gölge klon)</b>
+İki elinde de işaret ve orta parmağı aç (barış işareti), elleri göğüs hizasında birbirine yaklaştır. Duman patlar ve ekranda iki klon belirir.</div>
+
+<div class="card"><span class="tag">JJK · tek el</span><b>Gojo: Ryōiki Tenkai, Muryōkūsho (sonsuz boşluk)</b>
+Tek elinde işaret ve orta parmağı birbirine çaprazla (parmak çaprazlama işareti), diğer parmaklar kapalı. Elin bu işaretteyken ekran kozmik boşluğa döner. Elini indirince efekt kapanır.</div>
+
+<div class="card"><span class="tag">JJK · tek el</span><b>Sukuna: Kai (Dismantle, kesme)</b>
+Elini açık tutup havada hızlıca yana veya çapraz savur. Ekranda kesik çizgileri çıkar. Arka arkaya tetiklenmesin diye kısa bir bekleme süresi var.</div>
+
+<h2>5. Sorun giderme</h2>
+<ul>
+<li><b>Kamera açılmıyor:</b> Adres https mi, tarayıcıda site için kamera izni açık mı kontrol et. Uygulama içi (gömülü) görünümlerde kamera engellenir, sayfayı doğrudan Chrome veya Safari’de aç.</li>
+<li><b>“Model yükleniyor” uzun sürüyor:</b> İnternetin yavaş olabilir. Sayfayı yenileyip tekrar dene.</li>
+<li><b>Anime hareketi tetiklenmiyor:</b> İki elin de ekranda ve net görünmesi gerekir. Parmakları üst üste bindirmek modeli şaşırtır, birbirine çok yakın ama ayrı tut.</li>
+<li><b>Yanlış hareket algılıyor:</b> Elini tamamen açıp kapatarak sıfırla ve bir an sabit tut.</li>
+<li><b>Telefon ısınıyor / kasıyor:</b> Arka planda açık uygulamaları kapat. Gerekirse tek elle kullan.</li>
+</ul>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script>
+const v=document.getElementById('v'),c=document.getElementById('c'),x=c.getContext('2d'),info=document.getElementById('info');
+const HV='0.4.1675469240';
+const CON=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+let facing='user',stream=null,hands=null,running=false,busy=false;
+const parts=[],rings=[],ink=[],slashes=[];
+let flash=0,cloneT=0,voidA=0,voidWas=false,voidC={x:0,y:0},banner=null,lastL=[],lostN=0;
+const st=[{g:'',n:0,s:'',px:0,py:0},{g:'',n:0,s:'',px:0,py:0}];
+const cd={clone:0,tiger:0,slash:0};
+const stars=[];for(let i=0;i<140;i++)stars.push({a:Math.random()*6.283,r:Math.random(),s:.004+Math.random()*.01});
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function spawn(X,Y,vx,vy,h,s,dec,sa,li){parts.push({x:X,y:Y,vx,vy,l:1,d:dec,h,s,sa:sa===undefined?100:sa,li:li||40});}
+function burst(X,Y,n,h0,h1,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1+Math.random()*sp;spawn(X,Y,Math.cos(a)*s,Math.sin(a)*s,h0+Math.random()*(h1-h0),3+Math.random()*5,.012+Math.random()*.02);}}
+function smoke(X,Y,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1+Math.random()*5;spawn(X,Y,Math.cos(a)*s,Math.sin(a)*s,0,10+Math.random()*16,.016+Math.random()*.012,0,45);}}
+function say(a,b){banner={a,b,l:1};}
+function gesture(p){
+  const size=d(p[0],p[9]);
+  const e=[[8,6],[12,10],[16,14],[20,18]].map(([t,j])=>d(p[t],p[0])>d(p[j],p[0])*1.04);
+  if(d(p[4],p[8])<size*.3)return 'pinch';
+  const k=e.filter(Boolean).length;
+  if(k===4)return 'open';
+  if(k===0)return 'fist';
+  if(e[0]&&e[1]&&!e[2]&&!e[3]&&d(p[8],p[12])<size*.2)return 'cross';
+  if(e[0]&&!e[1]&&!e[2]&&!e[3])return 'point';
+  if(e[0]&&e[1]&&!e[2]&&!e[3])return 'peace';
+  return 'other';
+}
+const NAMES={open:'Açık el: ateş',fist:'Yumruk: patlama',point:'İşaret: neon çizim',peace:'Barış: konfeti',pinch:'Çimdik: enerji topu',cross:'Çapraz parmak: Gojo',other:'El algılandı'};
+function drawVid(img,dx,dy,dw,dh,al){
+  x.save();x.globalAlpha=al;
+  if(facing==='user'){x.translate(dx+dw,dy);x.scale(-1,1);x.drawImage(img,0,0,dw,dh);}
+  else x.drawImage(img,dx,dy,dw,dh);
+  x.restore();
+}
+function onRes(r){
+  const W=c.width,H=c.height,now=performance.now();
+  x.globalCompositeOperation='source-over';
+  drawVid(r.image,0,0,W,H,1);
+  x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,W,H);
+  if(cloneT>0){
+    const w=W*.5,h=H*.5;
+    [[W*.01,H*.48],[W*.49,H*.48]].forEach(([dx,dy])=>{
+      drawVid(r.image,dx,dy,w,h,cloneT*.8);
+      x.fillStyle='rgba(60,120,255,'+cloneT*.25+')';x.fillRect(dx,dy,w,h);
+    });
+    cloneT-=.012;
+  }
+  let L=r.multiHandLandmarks||[];
+  if(L.length){lastL=L;lostN=0;}
+  else if(lostN<6&&lastL.length){L=lastL;lostN++;}
+  const hs=[];let voidOn=false,text='El bulunamadı. Işığı artır, elini yaklaştır.';
+  L.slice(0,2).forEach((lm,hi)=>{
+    const p=lm.map(q=>({x:(facing==='user'?1-q.x:q.x)*W,y:q.y*H}));
+    const g=gesture(p),s=st[hi];
+    if(g===s.g)s.n++;else{s.g=g;s.n=1;}
+    if(s.n===3){
+      if(g==='fist'&&s.s!=='fist'){burst(p[9].x,p[9].y,100,180,300,10);rings.push({x:p[9].x,y:p[9].y,r:10,l:1});flash=1;}
+      s.s=g;
+    }
+    const cur=s.s||g,size=d(p[0],p[9]);
+    hs.push({p,cur,size});
+    text=NAMES[cur];
+    x.lineWidth=3;x.strokeStyle=lostN?'rgba(255,255,255,.3)':'rgba(255,255,255,.75)';
+    CON.forEach(([a,b])=>{x.beginPath();x.moveTo(p[a].x,p[a].y);x.lineTo(p[b].x,p[b].y);x.stroke();});
+    p.forEach((q,i)=>{x.fillStyle=[4,8,12,16,20].includes(i)?'#ff7a1a':'#fff';x.beginPath();x.arc(q.x,q.y,i%4===0?6:4,0,6.283);x.fill();});
+    // Sukuna Kai: hızlı savurma
+    const sp=s.px?Math.hypot(p[0].x-s.px,p[0].y-s.py):0;
+    if(s.px&&sp>W*.05&&!lostN&&cur!=='pinch'&&cur!=='point'&&now>cd.slash){
+      cd.slash=now+900;say('解','Sukuna: Kai (Dismantle)');
+      const dx=(p[0].x-s.px)/sp,dy=(p[0].y-s.py)/sp,nx=-dy,ny=dx;
+      for(let i=0;i<5;i++){const o=(i-2)*W*.07,cx=p[9].x+nx*o,cy=p[9].y+ny*o,len=W*.6;
+        slashes.push({x1:cx-dx*len,y1:cy-dy*len,x2:cx+dx*len,y2:cy+dy*len,l:1});}
+      flash=Math.max(flash,.6);
+    }
+    s.px=p[0].x;s.py=p[0].y;
+    if(cur==='cross'){voidOn=true;voidC={x:p[9].x,y:p[9].y};}
+    else if(cur==='open'){for(let i=0;i<4;i++){const q=p[[9,8,12,16][i]];spawn(q.x+(Math.random()-.5)*20,q.y,(Math.random()-.5)*1.5,-2-Math.random()*4,8+Math.random()*45,5+Math.random()*9,.025);}}
+    else if(cur==='point'){ink.push({x:p[8].x,y:p[8].y,l:1,b:false});}
+    else if(cur==='peace'){[8,12].forEach(i=>spawn(p[i].x,p[i].y,(Math.random()-.5)*6,-1-Math.random()*5,Math.random()*360,4+Math.random()*5,.02));}
+    else if(cur==='pinch'){
+      const mx=(p[4].x+p[8].x)/2,my=(p[4].y+p[8].y)/2,rad=14+Math.sin(now/120)*5;
+      x.globalCompositeOperation='lighter';
+      const gr=x.createRadialGradient(mx,my,0,mx,my,rad*3);gr.addColorStop(0,'rgba(120,220,255,.9)');gr.addColorStop(1,'rgba(120,220,255,0)');
+      x.fillStyle=gr;x.beginPath();x.arc(mx,my,rad*3,0,6.283);x.fill();x.globalCompositeOperation='source-over';
+      const a=Math.random()*6.283;spawn(mx,my,Math.cos(a)*3,Math.sin(a)*3,170+Math.random()*60,3,.04);
+    }
+    if(g!=='point'&&ink.length)ink[ink.length-1].b=true;
+  });
+  if(hs.length<2){st[1].px=0;}
+  // iki el: Naruto
+  if(hs.length===2&&!lostN){
+    const a=hs[0],b=hs[1],avg=(a.size+b.size)/2;
+    if(a.cur==='point'&&b.cur==='point'&&d(a.p[8],b.p[8])<avg*1.1){
+      const mx=(a.p[8].x+b.p[8].x)/2,my=(a.p[8].y+b.p[8].y)/2;
+      text='Kaplan mührü: Katon!';
+      if(now>cd.tiger){cd.tiger=now+2500;say('火遁・豪火球の術','Katon: Gōkakyū no Jutsu');flash=.7;}
+      for(let i=0;i<14;i++){const an=-1.57+(Math.random()-.5)*1.6,sp2=3+Math.random()*9;spawn(mx,my,Math.cos(an)*sp2,Math.sin(an)*sp2,5+Math.random()*40,10+Math.random()*16,.02);}
+    }
+    if(a.cur==='peace'&&b.cur==='peace'&&d(a.p[9],b.p[9])<avg*3.5&&now>cd.clone){
+      cd.clone=now+2500;cloneT=1;say('影分身の術','Kage Bunshin no Jutsu');
+      smoke((a.p[9].x+b.p[9].x)/2,(a.p[9].y+b.p[9].y)/2,70);
+    }
+  }
+  info.textContent=text;
+  // Gojo: sonsuz boşluk
+  if(voidOn&&!voidWas&&voidA<.2)say('領域展開 無量空処','Ryōiki Tenkai: Muryōkūsho');
+  voidWas=voidOn;voidA=voidOn?Math.min(1,voidA+.08):Math.max(0,voidA-.06);
+  if(voidA>0){
+    x.fillStyle='rgba(4,0,24,'+voidA*.82+')';x.fillRect(0,0,W,H);
+    const cx=voidOn?voidC.x:W/2,cy=voidOn?voidC.y:H/2,R=Math.max(W,H);
+    x.globalCompositeOperation='lighter';
+    stars.forEach(t=>{t.r+=t.s*(1+t.r*3);if(t.r>1){t.r=0;t.a=Math.random()*6.283;}
+      x.fillStyle='rgba(200,220,255,'+voidA*Math.min(1,t.r*2)+')';x.beginPath();x.arc(cx+Math.cos(t.a)*t.r*R,cy+Math.sin(t.a)*t.r*R,1+t.r*3,0,6.283);x.fill();});
+    const gr=x.createRadialGradient(cx,cy,0,cx,cy,R*.25);gr.addColorStop(0,'rgba(255,255,255,'+voidA*.9+')');gr.addColorStop(.3,'rgba(110,150,255,'+voidA*.5+')');gr.addColorStop(1,'rgba(110,150,255,0)');
+    x.fillStyle=gr;x.beginPath();x.arc(cx,cy,R*.25,0,6.283);x.fill();
+    x.globalCompositeOperation='source-over';
+  }
+  // parçacıklar
+  x.globalCompositeOperation='lighter';
+  for(let i=parts.length-1;i>=0;i--){
+    const q=parts[i];q.x+=q.vx;q.y+=q.vy;q.l-=q.d;
+    if(q.l<=0){parts.splice(i,1);continue;}
+    x.fillStyle='hsla('+q.h+','+q.sa+'%,'+(q.li+q.l*20)+'%,'+q.l*.8+')';x.beginPath();x.arc(q.x,q.y,q.s*q.l,0,6.283);x.fill();
+  }
+  if(parts.length>1100)parts.splice(0,parts.length-1100);
+  for(let i=rings.length-1;i>=0;i--){
+    const g=rings[i];g.r+=14;g.l-=.04;if(g.l<=0){rings.splice(i,1);continue;}
+    x.strokeStyle='rgba(120,200,255,'+g.l+')';x.lineWidth=6*g.l;x.beginPath();x.arc(g.x,g.y,g.r,0,6.283);x.stroke();
+  }
+  x.lineWidth=7;x.lineCap='round';x.lineJoin='round';
+  for(let i=ink.length-1;i>=0;i--){ink[i].l-=.006;if(ink[i].l<=0)ink.splice(i,1);}
+  for(let i=1;i<ink.length;i++){
+    if(ink[i-1].b)continue;
+    x.strokeStyle='hsla('+(290+ink[i].l*50)+',100%,60%,'+ink[i].l+')';
+    x.beginPath();x.moveTo(ink[i-1].x,ink[i-1].y);x.lineTo(ink[i].x,ink[i].y);x.stroke();
+  }
+  for(let i=slashes.length-1;i>=0;i--){
+    const s=slashes[i];s.l-=.05;if(s.l<=0){slashes.splice(i,1);continue;}
+    x.strokeStyle='rgba(255,60,60,'+s.l*.6+')';x.lineWidth=10*s.l;x.beginPath();x.moveTo(s.x1,s.y1);x.lineTo(s.x2,s.y2);x.stroke();
+    x.strokeStyle='rgba(255,255,255,'+s.l+')';x.lineWidth=3*s.l;x.beginPath();x.moveTo(s.x1,s.y1);x.lineTo(s.x2,s.y2);x.stroke();
+  }
+  x.globalCompositeOperation='source-over';
+  if(flash>0){x.fillStyle='rgba(255,255,255,'+flash*.5+')';x.fillRect(0,0,W,H);flash-=.12;}
+  if(banner){
+    banner.l-=.012;
+    if(banner.l<=0)banner=null;
+    else{
+      const al=Math.min(1,banner.l*2.5),fs=Math.max(22,W*.075);
+      x.save();x.globalAlpha=al;x.textAlign='center';x.shadowColor='#000';x.shadowBlur=12;
+      x.fillStyle='#fff';x.font='bold '+fs+'px system-ui,"Noto Sans CJK JP","Hiragino Sans",sans-serif';x.fillText(banner.a,W/2,H*.16);
+      x.fillStyle='#ffb36b';x.font='600 '+(fs*.5)+'px system-ui,sans-serif';x.fillText(banner.b,W/2,H*.16+fs*.8);
+      x.restore();
+    }
+  }
+}
+async function tick(){
+  if(!running)return;
+  if(v.readyState>=2&&!busy){busy=true;try{await hands.send({image:v});}catch(e){}busy=false;}
+  requestAnimationFrame(tick);
+}
+async function start(){
+  try{
+    info.textContent='Kamera açılıyor...';
+    running=false;
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    if(window.self!==window.top){info.textContent='Sayfa bir çerçevenin içinde açılmış, kamera engellenir. Adresi doğrudan tarayıcıda aç.';return;}
+    if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){info.textContent='Adres güvenli değil ('+location.protocol+'). Kamera için https gerekir.';return;}
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:640},height:{ideal:480}},audio:false});}
+    catch(e1){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
+    v.srcObject=stream;await v.play();
+    c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+    lastL=[];lostN=0;
+    if(!hands){
+      info.textContent='El modeli yükleniyor (ilk seferde biraz sürer)...';
+      hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@'+HV+'/'+f});
+      hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.4});
+      hands.onResults(onRes);
+      await hands.initialize();
+    }
+    info.textContent='Hazır. Elini göster.';
+    running=true;tick();
+  }catch(e){
+    let ps='';try{ps=(await navigator.permissions.query({name:'camera'})).state;}catch(_){}
+    if(ps==='denied')info.textContent='Kamera izni bu site için ENGELLİ. Adres çubuğundaki ayar simgesine dokun > İzinler > Kamera > İzin ver, sonra sayfayı yenile.';
+    else if(e.name==='NotAllowedError')info.textContent='İzin verilmedi. Telefon Ayarları > Uygulamalar > tarayıcın > İzinler > Kamera’yı aç, sayfayı yenile ve tekrar dene.';
+    else if(e.name==='NotFoundError'||e.name==='OverconstrainedError')info.textContent='Kamera bulunamadı. Başka bir uygulama kamerayı kullanıyor olabilir, kapatıp tekrar dene.';
+    else info.textContent='Hata ('+(e.name||'bilinmiyor')+'): '+(e.message||'');
+  }
+}
+document.getElementById('go').onclick=start;
+document.getElementById('flip').onclick=()=>{facing=facing==='user'?'environment':'user';start();};
+document.getElementById('clr').onclick=()=>{ink.length=0;parts.length=0;slashes.length=0;rings.length=0;cloneT=0;voidA=0;banner=null;};
+const gd=document.getElementById('guide');
+document.getElementById('gd').onclick=()=>{gd.classList.add('on');gd.scrollTop=0;};
+document.getElementById('gx').onclick=()=>gd.classList.remove('on');
+</script>
+</body>
+</html>
