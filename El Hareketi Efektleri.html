@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>El Hareketi Efektleri</title>
+<meta name="claude:search" content="Kamerayla elini takip eden ve el hareketlerine göre ateş, patlama ve neon iz efektleri çıkaran tarayıcı uygulaması. Elini aç, yumruk yap veya hızlıca salla. Hand gesture particle effects demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0b12;--fg:#f2f2f7;--ac:#ff7a1a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;align-items:center}
+canvas{width:100%;flex:1;min-height:0;object-fit:contain;touch-action:none;background:#000}
+#bar{display:flex;gap:8px;padding:10px;width:100%;box-sizing:border-box;justify-content:center;flex-wrap:wrap}
+button{background:var(--ac);color:#111;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600}
+button.s{background:#2a2a38;color:var(--fg)}
+#info{font-size:13px;opacity:.85;text-align:center;padding:0 12px 8px}
+video{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="640" height="480"></canvas>
+<div id="info">Başlat’a bas, elini kameraya göster. Açık el: ateş · Yumruk: patlama · Hızlı sallama: neon iz</div>
+<div id="bar">
+<button id="go">Kamerayı Başlat</button>
+<button class="s" id="flip">Kamera çevir</button>
+<button class="s" id="rst">Rengi sıfırla</button>
+</div>
+<video id="v" playsinline muted></video>
+<script>
+const v=document.getElementById('v'),c=document.getElementById('c'),x=c.getContext('2d');
+const info=document.getElementById('info');
+const pw=96,ph=72,off=document.createElement('canvas');off.width=pw;off.height=ph;
+const ox=off.getContext('2d',{willReadFrequently:true});
+let facing='user',stream=null,cal=null,tol=14,ctr=null,fill=0.6,state='open',px=0,py=0,sp=0,last=null;
+const parts=[],trail=[],rings=[];let flash=0;
+async function start(){
+  try{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:640,height:480},audio:false});
+    v.srcObject=stream;await v.play();
+    c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+    if(!last)requestAnimationFrame(loop);
+    info.textContent='Elini göster. Renk tutmazsa ekranda elinin üstüne dokun (renk ayarlanır).';
+  }catch(e){info.textContent='Kamera açılamadı: izin verdiğinden emin ol.';}
+}
+document.getElementById('go').onclick=start;
+document.getElementById('flip').onclick=()=>{facing=facing==='user'?'environment':'user';ctr=null;start();};
+document.getElementById('rst').onclick=()=>{cal=null;ctr=null;};
+function cbcr(r,g,b){return[128-0.168736*r-0.331264*g+0.5*b,128+0.5*r-0.418688*g-0.081312*b];}
+let lastData=null;
+c.addEventListener('pointerdown',e=>{
+  if(!lastData)return;const r=c.getBoundingClientRect();
+  const sc=Math.min(r.width/c.width,r.height/c.height),w=c.width*sc,h=c.height*sc;
+  let nx=(e.clientX-r.left-(r.width-w)/2)/w,ny=(e.clientY-r.top-(r.height-h)/2)/h;
+  if(nx<0||nx>1||ny<0||ny>1)return;
+  if(facing==='user')nx=1-nx;
+  let sb=0,sr=0,n=0;
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+    const X=Math.min(pw-1,Math.max(0,Math.round(nx*pw)+i)),Y=Math.min(ph-1,Math.max(0,Math.round(ny*ph)+j));
+    const k=(Y*pw+X)*4,q=cbcr(lastData[k],lastData[k+1],lastData[k+2]);sb+=q[0];sr+=q[1];n++;
+  }
+  cal=[sb/n,sr/n];ctr=[nx*pw,ny*ph];info.textContent='Renk ayarlandı.';
+});
+function burst(X,Y,n,h0,h1,sp0){
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,s=Math.random()*sp0+1;
+    parts.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,d:.012+Math.random()*.02,h:h0+Math.random()*(h1-h0),s:3+Math.random()*5});}
+}
+function detect(){
+  ox.drawImage(v,0,0,pw,ph);
+  const d=ox.getImageData(0,0,pw,ph).data;lastData=d;
+  const m=new Uint8Array(pw*ph);
+  for(let i=0,k=0;i<m.length;i++,k+=4){
+    const r=d[k],g=d[k+1],b=d[k+2],q=cbcr(r,g,b);
+    let ok;
+    if(cal)ok=Math.abs(q[0]-cal[0])<tol&&Math.abs(q[1]-cal[1])<tol;
+    else ok=q[0]>77&&q[0]<127&&q[1]>133&&q[1]<173;
+    m[i]=ok&&(r+g+b)>120?1:0;
+  }
+  if(!ctr){
+    let best=0,bx=0,by=0;
+    for(let gy=0;gy<ph;gy+=9)for(let gx=0;gx<pw;gx+=12){
+      let n=0;for(let j=0;j<9;j++)for(let i=0;i<12;i++)n+=m[(gy+j)*pw+gx+i];
+      if(n>best){best=n;bx=gx+6;by=gy+4;}
+    }
+    if(best<30)return null;ctr=[bx,by];
+  }
+  let w=30,res=null;
+  for(let it=0;it<4;it++){
+    let sx=0,sy=0,n=0,x0=pw,x1=0,y0=ph,y1=0;
+    const a=Math.max(0,ctr[0]-w|0),b=Math.min(pw-1,ctr[0]+w|0),e=Math.max(0,ctr[1]-w|0),f=Math.min(ph-1,ctr[1]+w|0);
+    for(let Y=e;Y<=f;Y++)for(let X=a;X<=b;X++)if(m[Y*pw+X]){sx+=X;sy+=Y;n++;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;}
+    if(n<40){ctr=null;return null;}
+    ctr=[sx/n,sy/n];w=Math.min(48,Math.max(12,Math.sqrt(n)*1.1+6));
+    res={n,fill:n/((x1-x0+1)*(y1-y0+1))};
+  }
+  return res;
+}
+function loop(){
+  last=1;requestAnimationFrame(loop);
+  if(v.readyState<2)return;
+  const W=c.width,H=c.height;
+  x.globalCompositeOperation='source-over';x.save();
+  if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
+  x.globalAlpha=1;x.drawImage(v,0,0,W,H);x.restore();
+  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,W,H);
+  const r=detect();
+  if(r){
+    let hx=ctr[0]/pw,hy=ctr[1]/ph;if(facing==='user')hx=1-hx;
+    const X=hx*W,Y=hy*H;
+    sp=Math.hypot(X-px,Y-py);px=X;py=Y;
+    fill=fill*.75+r.fill*.25;
+    const prev=state;
+    if(state==='open'&&fill>.74)state='fist';else if(state==='fist'&&fill<.66)state='open';
+    if(state==='open'){
+      for(let i=0;i<5;i++)parts.push({x:X+(Math.random()-.5)*40,y:Y+(Math.random()-.5)*20,vx:(Math.random()-.5)*1.5,vy:-2-Math.random()*4,l:1,d:.02+Math.random()*.02,h:8+Math.random()*45,s:5+Math.random()*9});
+    }
+    if(prev==='open'&&state==='fist'){burst(X,Y,90,180,300,9);rings.push({x:X,y:Y,r:10,l:1});flash=1;}
+    if(sp>22){trail.push({x:X,y:Y,l:1});}
+    x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(X,Y,6,0,6.283);x.fill();
+    info.textContent=(state==='open'?'Açık el: ateş':'Yumruk: patlama')+(sp>22?' · hızlı hareket: neon iz':'');
+  }else{info.textContent='El bulunamadı. Elini kameraya yaklaştır veya ekranda elinin üstüne dokun.';}
+  x.globalCompositeOperation='lighter';
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l-=p.d;
+    if(p.l<=0){parts.splice(i,1);continue;}
+    x.fillStyle='hsla('+p.h+',100%,'+(40+p.l*20)+'%,'+p.l*.8+')';
+    x.beginPath();x.arc(p.x,p.y,p.s*p.l,0,6.283);x.fill();
+  }
+  if(parts.length>900)parts.splice(0,parts.length-900);
+  for(let i=rings.length-1;i>=0;i--){
+    const g=rings[i];g.r+=14;g.l-=.04;if(g.l<=0){rings.splice(i,1);continue;}
+    x.strokeStyle='rgba(120,200,255,'+g.l+')';x.lineWidth=6*g.l;x.beginPath();x.arc(g.x,g.y,g.r,0,6.283);x.stroke();
+  }
+  x.lineWidth=8;x.lineCap='round';
+  for(let i=trail.length-1;i>=0;i--){trail[i].l-=.05;if(trail[i].l<=0)trail.splice(i,1);}
+  for(let i=1;i<trail.length;i++){
+    const a=trail[i-1],b=trail[i];x.strokeStyle='hsla('+(280+b.l*60)+',100%,60%,'+b.l+')';
+    x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+  }
+  if(flash>0){x.fillStyle='rgba(255,255,255,'+flash*.5+')';x.fillRect(0,0,W,H);flash-=.12;}
+  x.globalCompositeOperation='source-over';
+}
+</script>
+</body>
+</html>
